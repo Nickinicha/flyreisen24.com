@@ -834,5 +834,117 @@
 <script src="/public-config.js?v=2"></script>
 <script src="/ai-client.js?v=3"></script>
 <script src="/chat-widget.js"></script>
+<!-- FlyReisen24 Seasonal Theme (Auto by Date) -->
+<style>
+  .fr24-festival-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    position: relative;
+    z-index: 999;
+  }
+  .fr24-festival-bar button {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+    opacity: 0.8;
+  }
+  html[data-festival="christmas"] .fr24-festival-bar {
+    background: linear-gradient(90deg, #14452f, #1e5631, #8b1e24);
+    color: #fff8e7;
+    border-bottom: 2px solid #d4af37;
+  }
+  html[data-festival="christmas"] .top-nav {
+    border-bottom: 2px solid #d4af37;
+  }
+  html[data-festival="newyear"] .fr24-festival-bar {
+    background: linear-gradient(90deg, #102a43, #1f3a5f, #2c5282);
+    color: #fefcbf;
+    border-bottom: 2px solid #ecc94b;
+  }
+  .fr24-snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 998;
+  }
+  .fr24-flake {
+    position: absolute;
+    top: -10px;
+    color: rgba(255, 255, 255, 0.85);
+    user-select: none;
+    animation: fr24-fall linear infinite;
+  }
+  @keyframes fr24-fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fr24-snow-layer { display: none; }
+  }
+</style>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var forced = params.get("theme");
+  var now = new Date();
+  var m = now.getMonth() + 1;
+  var d = now.getDate();
+
+  var FESTIVALS = [
+    {
+      id: "christmas",
+      match: function () { return m === 12 && d >= 20 && d <= 26; },
+      text: "Merry Christmas from FlyReisen24 — Safe flights & smooth connections this holiday season",
+      snow: true
+    },
+    {
+      id: "newyear",
+      match: function () { return (m === 12 && d >= 27) || (m === 1 && d <= 5); },
+      text: "Happy New Year from FlyReisen24 — Wishing you smooth journeys ahead",
+      snow: false
+    }
+  ];
+
+  var active = FESTIVALS.find(function (f) {
+    return forced ? f.id === forced : f.match();
+  });
+  if (!active) return;
+
+  document.documentElement.setAttribute("data-festival", active.id);
+
+  var bar = document.createElement("div");
+  bar.className = "fr24-festival-bar";
+  bar.innerHTML = '<span>' + active.text + '</span><button type="button" aria-label="Close">×</button>';
+  bar.querySelector("button").onclick = function () { bar.remove(); };
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  if (active.snow) {
+    var layer = document.createElement("div");
+    layer.className = "fr24-snow-layer";
+    for (var i = 0; i < 24; i++) {
+      var flake = document.createElement("span");
+      flake.className = "fr24-flake";
+      flake.textContent = "❄";
+      flake.style.left = (Math.random() * 100) + "%";
+      flake.style.fontSize = (10 + Math.random() * 10) + "px";
+      flake.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+      flake.style.animationDuration = (7 + Math.random() * 8) + "s";
+      flake.style.animationDelay = (-Math.random() * 10) + "s";
+      layer.appendChild(flake);
+    }
+    document.body.appendChild(layer);
+  }
+})();
+</script>
 </body>
 </html>
